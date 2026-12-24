@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "sceneId": "intro-microphone",
+  "durationSeconds": 15,
+  "timingStatus": "Fixed visual beats. Frame ranges exclude end. Retiming needed for new dialogue.",
+  "set": "bedroom",
+  "cast": [
+    "narrator",
+    "mascot"
+  ],
+  "shots": [
+    {
+      "startFrame": 0,
+      "endFrame": 18,
+      "beat": "Waist-up greeting. Goat enters"
+    },
+    {
+      "startFrame": 18,
+      "endFrame": 32,
+      "beat": "Goat spots cable and grabs it"
+    },
+    {
+      "startFrame": 32,
+      "endFrame": 44,
+      "beat": "Jaw insert. Snap on frame 42"
+    },
+    {
+      "startFrame": 44,
+      "endFrame": 64,
+      "beat": "Wide. Cable recoils and lettering falls"
+    },
+    {
+      "startFrame": 64,
+      "endFrame": 76,
+      "beat": "Goat chews a letter"
+    },
+    {
+      "startFrame": 76,
+      "endFrame": 86,
+      "beat": "Broz double take"
+    },
+    {
+      "startFrame": 86,
+      "endFrame": 100,
+      "beat": "ABEY! speed lines"
+    },
+    {
+      "startFrame": 100,
+      "endFrame": 120,
+      "beat": "Lunge, escape, debris. Hold frames 112\u2013119"
+    }
+  ],
+  "fps": 24
+}

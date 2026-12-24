@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "studio": "By Goat Studio",
+  "visualStyle": "hand-drawn expressive 2D cartoon",
+  "renderer": "threejs",
+  "stage": {
+    "landscape": {
+      "width": 1920,
+      "height": 1080
+    },
+    "portrait": {
+      "width": 1080,
+      "height": 1920
+    },
+    "fps": 24,
+    "defaultDrawingCadence": 12
+  },
+  "cast": {
+    "narrator": {
+      "characterId": "broz",
+      "module": "rig/actors.mjs"
+    },
+    "mascot": {
+      "characterId": "goat",
+      "module": "rig/actors.mjs"
+    }
+  },
+  "sets": {
+    "bedroom": "scenery/bedroom/set.json"
+  },
+  "props": {
+    "microphone": "BROZ_HANDS #1",
+    "cable": "GOAT_MOUTH #2"
+  },
+  "assetStatus": "Resolve registered cells through rig/atlas.mjs. Use approved sheets only. Bedroom is an example.",
+  "master": "master_character_sheet.png",
+  "catalog": "rigs/catalog.json"
+}

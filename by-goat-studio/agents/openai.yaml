@@ -1,0 +1,14 @@
+interface:
+  display_name: By Goat Studio
+  short_description: Direct and build consistent Three.js cartoon episodes
+  default_prompt: Use $by-goat-studio to plan and animate my next cartoon scene in
+    Three.js.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
