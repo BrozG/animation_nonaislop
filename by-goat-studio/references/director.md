@@ -12,3 +12,16 @@ Use editor/director.html. This single offline file includes eight poses from the
 ## Convert an approved animatic into a shot
 
 Read BGS-1 JSON as data. Confirm fps 12 and use width and height as canvas coordinates, origin top left. Each frames entry starts at the sum of previous hold values. A hold lasts hold/12 seconds. Keep notes, cuts, pauses and joke timing. Actor id indexes the zero-based stamps list with who, action, frame and exact part IDs. Actors have center x,y, scale relative to a 400 by 480 stamp, angle in clockwise degrees and horizontal flip. Render strokes in order. Pen marks show staging, arrow paths indicate intended motion, cam is [x,y,width,height] or null for full frame. Treat guides as direction only. Do not invent extra cuts or change poses to meet a generic cut target. Preserve specific user timing over preset pacing. Use the indexed production rig, measured lip sync and frame checks. Deliver the preview for approval. Never overwrite the user's original project or commit private recordings.
+
+## Director Easy boards
+
+`editor/director-easy.html` saves the same BGS-1 JSON with `editor: "easy-1"` and these extra fields. Older boards open in it.
+
+- `place`: where the clip happens. `prompt`: the user's own edited prompt, empty when it is the automatic one.
+- `actors[].k`: which character it is, such as `broz`, `goat`, `goat2` or a custom `c1`. `actors[].does`: what they do in this beat. Animate this, not only the still pose.
+- `strokes[].who`: the character an arrow belongs to. Move that character along the path, from `path[0]` to the end. If it is null, ask.
+- `emptyOk` on a frame: the blank or still beat is on purpose.
+- `cast`: custom characters with `name`, `color`, `shape` and `look`. The coloured figure is only a stand-in. Design the real character from `look` in the studio style, following the mandatory atlas workflow, and keep it the same in every beat.
+- `ref` (video or picture) and `snd` (sound) on a frame: `m` is the key in `media`, `start` is seconds into that file, `copy` says what to take from it, `who` says for whom. `media[].hits` lists sudden loud moments in seconds of that file. Copy movement or timing only. Never show or play the reference in the clip.
+
+The shared text ends in a compact version of the board. There, `who` names the character on each actor, `file` replaces `m`, `for` replaces the reference `who`, blank beats use `emptyOnPurpose`, and `hits` are seconds into the beat. The picture ending in `-reference.png` shows six stills for each video beat, with times in the clip.

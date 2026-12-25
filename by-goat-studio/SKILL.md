@@ -70,4 +70,4 @@ Before staging, consult [the numbered index](references/part_atlas_index.md), [m
 
 ## Director Mode — PC and mobile
 
-When asked to open Director Mode, sketch, storyboard or direct a short clip, follow [the editor guide](references/director.md). Offer [the self-contained drawing canvas](editor/director.html) unchanged as an interactive HTML artifact if supported, or deliver the HTML file for a browser. Never claim that an upload opened an editor. Respect the user's sketch timing, staging and camera. Preview before final rendering.
+When asked to open Director Mode, sketch, storyboard or direct a short clip, follow [the editor guide](references/director.md). Offer [the self-contained drawing canvas](editor/director.html) unchanged as an interactive HTML artifact if supported, or deliver the HTML file for a browser. For a simpler editor with more poses, custom characters and video or sound references, offer [Director Easy](editor/director-easy.html) instead. Its boards carry extra fields described in the guide. Never claim that an upload opened an editor. Respect the user's sketch timing, staging and camera. Preview before final rendering.

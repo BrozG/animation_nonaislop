@@ -1,0 +1,365 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Director Easy • By Goat Studio</title>
+<style>
+:root{--bg:#14151b;--panel:#1d1f28;--ctl:#292c38;--line:#3b3f4f;--ink:#f7f5eb;--dim:#b4b8c6;--gold:#ffca50;--broz:#ffb02e;--goat:#4fd6cb;--bad:#ff8f7a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scrollbar-gutter:stable}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,sans-serif}
+main{max-width:1500px;margin:auto;padding:12px;display:grid;gap:10px 14px;grid-template-columns:minmax(0,1fr) 288px}
+header{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+h1{font-size:16px;margin:0 4px 0 0}h1 span{color:var(--gold)}
+h2{font-size:13px;margin:0 0 8px;color:var(--dim);font-weight:600}
+button,select,input,textarea,.btn{background:var(--ctl);color:inherit;border:1px solid var(--line);border-radius:8px;font:inherit;padding:8px 11px;min-height:40px}
+button,select,.btn{cursor:pointer}.btn{display:inline-flex;align-items:center}
+button:hover,.btn:hover{border-color:var(--gold)}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed=true]{background:var(--gold);color:#15151b;border-color:var(--gold);font-weight:650}
+.main{background:var(--gold);color:#15151b;border-color:var(--gold);font-weight:700}
+button:disabled{opacity:.4;cursor:default}input[type=file]{display:none}
+.push{margin-left:auto}.gap{width:4px}[role=toolbar]{gap:5px}[role=toolbar] button{padding:8px 9px}.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#title{width:130px}#place{flex:1;min-width:150px}
+.stagewrap{position:relative;background:#22232b;border-radius:10px;height:clamp(260px,52vh,760px);display:flex;justify-content:center;align-items:center;overflow:hidden;touch-action:none}
+#stage{background:#fff;touch-action:none;transform-origin:0 0}
+#start{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;pointer-events:none;color:#2b2d38;font-size:17px;font-weight:600}
+#start .row{pointer-events:auto}#start button{color:var(--ink)}
+#fit{position:absolute;left:10px;top:10px}
+#sheet{position:absolute;inset:0;background:#171922;padding:12px;display:flex;flex-direction:column;gap:8px;z-index:2}
+#sheet textarea{flex:1;resize:none;min-height:0;line-height:1.5}
+#sheet p{margin:0;color:var(--dim)}#steps{margin:0;padding-left:20px;line-height:1.7}#steps a{color:var(--gold)}
+#msg{color:var(--dim);min-height:20px;margin:6px 2px}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}.card{background:var(--panel);border-radius:10px;padding:12px}
+.tray{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.tray button{padding:2px 2px 4px;font-size:11px;min-height:0;line-height:1.15;color:var(--ink)}.tray button[aria-pressed=true]{color:#15151b}
+.tray img{display:block;width:100%;height:52px;object-fit:contain;background:#fff;border-radius:5px;margin-bottom:3px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.chips button{padding:4px 9px;min-height:32px;font-size:13px}
+#note{width:100%;resize:vertical;min-height:62px}
+.name{font-weight:700}.name.broz{color:var(--broz)}.name.goat{color:var(--goat)}
+.sl{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;margin-top:8px}input[type=range]{padding:0;min-height:28px;width:100%;accent-color:var(--gold)}
+#checks{list-style:none;margin:0;padding:0;display:grid;gap:6px}#checks li{display:flex;gap:6px;align-items:center;justify-content:space-between}#checks button{padding:4px 9px;min-height:32px;font-size:13px;text-align:left}
+#checks .ok{color:#8fe0b0}
+.playbar{display:flex;gap:8px;align-items:center;margin:8px 0}#scrub{flex:1}#time{font-variant-numeric:tabular-nums;min-width:92px}
+#strip{display:flex;gap:7px;overflow-x:auto;padding:3px 3px 10px;align-items:stretch}
+#strip>button{flex:0 0 auto;width:128px;padding:4px;font-size:12px;text-align:left}#strip canvas{display:block;width:100%;height:64px;object-fit:contain;background:#fff;border-radius:5px;margin-bottom:4px}
+#strip .warn::after{content:" • check";color:var(--bad)}#strip [aria-pressed=true].warn::after{color:#8a1f10}
+#strip .main{width:120px;text-align:center;font-size:14px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;border:1.5px solid #fff8;vertical-align:-1px;flex:none}
+.corner{position:absolute;right:10px;top:10px;display:flex;gap:6px}.corner button{box-shadow:0 2px 10px #0006}
+.who{display:grid;gap:3px;margin-bottom:8px}.who label{font-weight:650;font-size:13px}.who input{width:100%;padding:7px 9px;min-height:36px}
+.tray canvas{display:block;width:100%;height:52px;object-fit:contain;background:#fff;border-radius:5px;margin-bottom:3px}
+.hint{color:var(--dim);font-size:13px;margin:0 0 8px}.slot{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;display:grid;gap:8px}.slot:first-of-type{border:0;padding:0;margin:0}
+.slot strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slot canvas{width:100%;height:46px;background:#12131a;border-radius:6px;display:block}
+.slot .row button,.chips button{padding:4px 9px;min-height:32px;font-size:13px}.slot input[type=text]{width:100%}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px;width:min(420px,94vw)}dialog::backdrop{background:#000a}
+dialog form{display:grid;gap:12px}dialog h2{color:var(--ink);font-size:17px;margin:0}dialog label{display:grid;gap:5px}
+#sw{display:flex;gap:7px;flex-wrap:wrap;align-items:center}#sw button{width:36px;min-height:36px;padding:0;border-radius:50%;border:2px solid transparent}#sw button[aria-pressed=true]{border-color:#fff;outline:2px solid var(--gold)}#sw input{width:46px;padding:2px;min-height:36px}
+.stagewrap.drop{outline:3px dashed var(--gold);outline-offset:-6px}
+.slot details{border:1px solid var(--line);border-radius:8px;padding:6px 9px;line-height:1.4;font-size:13px}.slot details .row{margin:8px 0;color:var(--ink)}
+main>details{grid-column:1/-1;color:var(--dim);line-height:1.65}summary{cursor:pointer;color:var(--ink)}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);padding:8px}.stagewrap{height:40vh;min-height:210px}#title{width:104px}.tray{grid-template-columns:repeat(6,1fr)}}
+</style>
+<main>
+<header><h1><span>BY GOAT</span> / Director Easy</h1><input id="title" aria-label="Clip name" value="Clip 01" maxlength="90"><input id="place" aria-label="Where it happens" placeholder="Where does it happen? e.g. Gangtok road, evening" maxlength="160">
+<select id="ratio" aria-label="Shape"><option>16:9</option><option>9:16</option><option>4:3</option><option>1:1</option></select><button id="fresh">New</button><label class="btn" tabindex="0">Open<input id="open" type="file" accept=".json,application/json"></label><button id="save">Save</button><button id="share" class="main">Share to Claude</button></header>
+<div>
+<div class="row" id="castBar" aria-label="Characters" style="margin-bottom:6px"></div>
+<div class="row" role="toolbar" aria-label="Tools"><button data-tool="move">Move</button><button data-tool="arrow">Arrow</button><button data-tool="pen">Draw</button><button data-tool="erase">Erase</button><button data-tool="camera">Close-up</button>
+<button id="undo" class="push">Undo</button><button id="redo">Redo</button></div>
+<div id="msg" role="status"></div>
+<div class="stagewrap" id="space"><canvas id="stage"></canvas>
+<div id="start"><span>Who is in this beat?</span><div class="row" id="startCast"></div></div>
+<button id="fit" hidden>Zoom out</button><div class="corner"><button id="refBtn" aria-pressed="false">Reference</button><button id="promptBtn">Prompt</button></div>
+<div id="sheet" hidden><div class="row"><strong>Prompt for Claude</strong><button id="closeSheet" class="push">Back to drawing</button></div>
+<p id="sheetHelp">Written from your board. Change anything you like, or add more at the end.</p>
+<textarea id="prompt" aria-label="Prompt"></textarea>
+<ol id="steps" hidden></ol>
+<div class="row"><button id="rewrite">Write it again from my board</button><button id="copyPrompt">Copy prompt</button><button id="share2" class="main push">Share to Claude</button></div></div></div>
+<div class="playbar"><button id="play">Play</button><button id="playBeat">Play beat</button><input type="range" id="scrub" min="0" value="0" aria-label="Time"><span id="time"></span><label class="btn" tabindex="0">Voice<input id="voice" type="file" accept="audio/*"></label></div>
+<div id="strip"></div>
+</div>
+<div class="side">
+<div class="card" id="refCard" hidden><h2>Reference for this beat</h2><p class="hint" id="refHint"></p><div id="slots"></div><input id="refFile" type="file" accept="video/*,audio/*,image/*"></div>
+<div class="card" id="props"><h2 id="who"></h2><div id="actorBox"><div class="tray" id="tray"></div><label class="sl">Size<input type="range" id="scale" min="20" max="260"></label><label class="sl">Tilt<input type="range" id="tilt" min="-180" max="180"></label></div>
+<div class="row" id="ownerBox"></div><div class="row" style="margin-top:8px"><button id="flip">Face other way</button><button id="editCast">Edit character</button><button id="remove">Remove</button></div></div>
+<div class="card"><h2 id="beatHead"></h2><div id="does"></div><div class="chips" id="chips" style="margin:0 0 10px"></div><textarea id="note" maxlength="500" aria-label="Notes for this beat" placeholder="Anything else? Words they say, sounds, mood"></textarea>
+<div class="row" style="margin-top:10px" id="holds"></div><div class="row" style="margin-top:8px"><button id="prev">Earlier</button><button id="next">Later</button><button id="copy">Copy beat</button><button id="del">Delete beat</button></div></div>
+<div class="card"><h2>Before you share</h2><ul id="checks"></ul></div>
+</div>
+<details><summary>How it works</summary>1. Add Broz, Goat or your own character (+ New character) and pick a pose. Write what each one does in Who does what. 2. Choose Arrow and drag from a character to where they go; the arrow belongs to them. 3. Press Next beat: everyone is already standing where they ended up. 4. Play shows them moving. 5. Prompt writes the instructions for you; Share to Claude copies them and saves your files.<br>Keys: V move, A arrow, D draw, E erase, C close-up, Space play, Delete remove, Ctrl+Z undo. Scroll or pinch to zoom. The faint ghost is the beat before. Close-up is a box the camera zooms into.<br><b>Reference:</b> press Reference, then add a video, sound or picture to the beat you are on. It shows faintly behind your drawing, so you can copy the move. Set where it starts, and say what Claude should copy from it. Claude cannot play video or hear sound in a chat, so Share turns your video into stills and your sound into a picture with the loud moments marked. Boards from the first Director Mode open here too.</details>
+</main>
+<dialog id="castDlg"><form method="dialog"><h2 id="castHead">New character</h2>
+<label>Name<input id="cName" maxlength="24" placeholder="e.g. Mom, Teacher, Dog" required></label>
+<div><div style="margin-bottom:5px">Colour</div><div id="sw"></div></div>
+<div><div style="margin-bottom:5px">Shape</div><div class="row" id="shapes"></div></div>
+<label>What do they look like? Claude draws them from this.<textarea id="cLook" maxlength="200" rows="2" placeholder="e.g. old man, red cap, walking stick"></textarea></label>
+<div class="row"><button type="button" id="cDel">Delete character</button><button type="button" id="cCancel" class="push">Cancel</button><button class="main" value="ok">Save character</button></div></form></dialog>
+<script>
+const stamps=/*STAMPS*/;
+// Stand-in figures for your own characters: drawn in code so they take any colour. Angles: 0 = down, + = the way they face.
+const FIGS={person:{
+ Stand:{A:[.3,.2,-.25,-.1],L:[.13,.1,-.15,-.12]},Talk:{A:[1.0,2.2,-.25,.2],L:[.13,.1,-.15,-.12],m:'talk'},Walk:{t:.06,A:[.6,.95,-.55,-.15],L:[.5,.25,-.3,-.75]},Run:{t:.34,A:[1.0,2.3,-1.1,.2],L:[1.2,.1,-.45,-1.5]},
+ Jump:{t:.1,A:[2.4,2.8,-2.3,-2.7],L:[1.0,-.2,-.45,-1.2],air:55,m:'laugh'},Fall:{t:-.5,A:[2.2,2.6,-1.9,-2.3],L:[1.3,1.1,.7,1.1],air:30,m:'shock'},Sit:{t:-.04,A:[.6,1.1,.3,.9],L:[1.5,.05,1.42,-.05]},Crouch:{t:.5,A:[.6,1.3,.2,.9],L:[1.55,-.85,1.1,-1.05]},
+ Point:{A:[1.55,1.6,-.25,-.1],L:[.2,.12,-.2,-.15]},Shout:{t:.1,A:[1.1,2.75,-.5,-.2],L:[.25,.15,-.25,-.2],m:'shock'},Cry:{t:.12,h:.25,A:[.8,2.75,.6,2.65],L:[.1,.08,-.12,-.1],m:'cry'},Laugh:{t:-.18,h:-.15,A:[.6,1.7,.4,1.5],L:[.2,.05,-.12,-.1],m:'laugh'},
+ Dance:{t:-.14,A:[2.2,2.9,-1.4,-2.7],L:[.6,-.25,-.4,.1],m:'laugh'},Fight:{t:.2,A:[1.5,1.55,.6,2.2],L:[.7,.1,-.6,-.5],m:'angry'},Carry:{A:[2.7,3.0,-2.7,-3.0],L:[.25,.1,-.25,-.15]},'Face away':{A:[.3,.2,-.3,-.2],L:[.14,.1,-.14,-.1],back:1},'Lie down':{t:-1.52,A:[1.2,1.4,1.0,1.35],L:[1.5,1.56,1.42,1.6],m:'sleep'}},
+ animal:{Stand:{L:[.05,-.05,.05,-.05]},Walk:{L:[.4,-.3,-.3,.35]},Run:{L:[1.1,.8,-.8,-1.1],b:-.06},Jump:{L:[1.2,1.0,-.9,-1.2],b:-.35,air:50},Sit:{L:[.1,0,1.3,1.4],b:-.62},'Lie down':{L:[1.5,1.45,1.5,1.45]}},
+ thing:{Box:{},Ball:{},Tall:{}}}
+for(const [who,o] of Object.entries(FIGS))for(const [name,fig] of Object.entries(o))stamps.push({who,name,action:'figure:'+name,frame:0,fig})
+const LINE='#201c2f',mix=(h,t)=>'#'+[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16);return Math.round(t>0?v+(255-v)*t:v*(1+t)).toString(16).padStart(2,'0')}).join(''),inkOn=h=>{const [a,b,d]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return a*.3+b*.59+d*.11>150?'#15151b':'#fff'}
+function limb(g,p,w,col){g.lineCap=g.lineJoin='round';for(const [l,k] of [[w+9,LINE],[w,col]]){g.lineWidth=l;g.strokeStyle=k;g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke()}}
+function figure(g,st,col){const p=st.fig,J=([x,y],a,l)=>[x+Math.sin(a)*l,y+Math.cos(a)*l],dk=mix(col,-.38),far=mix(col,-.2),lt=mix(col,.74);g.save()
+ if(st.who==='thing'){g.lineWidth=9;g.strokeStyle=LINE;g.fillStyle=col;g.beginPath();if(st.name==='Ball')g.arc(0,70,125,0,7);else if(st.name==='Tall')g.roundRect(-70,-190,140,385,16);else g.roundRect(-135,-25,270,220,16);g.fill();g.stroke();g.fillStyle='#ffffff55';g.beginPath();if(st.name==='Ball')g.ellipse(-42,22,34,22,-.6,0,7);else if(st.name==='Tall')g.rect(-54,-172,22,345);else g.rect(-118,-8,24,184);g.fill();g.restore();return}
+ if(st.who==='animal'){const b=p.b||0,at=(x,y)=>[x*Math.cos(b)-y*Math.sin(b),x*Math.sin(b)+y*Math.cos(b)],R=at(-82,0),N=at(78,-4),lie=st.name==='Lie down',legs=[N,N,R,R].map((q,i)=>{const o=[q[0]+(i%2?-16:12),q[1]+18],k=J(o,p.L[i],50);return [o,k,J(k,p.L[i]*.4+(lie?.9:0),46)]}),H=[N[0]+58,N[1]-74],low=Math.max(R[1]+48,...legs.flat().map(q=>q[1]))
+  g.translate(0,192-low-(p.air||0));limb(g,[R,[R[0]-46,R[1]-46],[R[0]-40,R[1]-86]],15,col);limb(g,legs[1],24,far);limb(g,legs[3],24,far);limb(g,[N,H],44,col);limb(g,[R,N],86,col);limb(g,legs[0],24,dk);limb(g,legs[2],24,dk)
+  g.lineWidth=9;g.strokeStyle=LINE;g.fillStyle=dk;for(const e of [-26,8]){g.beginPath();g.moveTo(H[0]+e-12,H[1]-28);g.lineTo(H[0]+e+2,H[1]-78);g.lineTo(H[0]+e+22,H[1]-28);g.closePath();g.stroke();g.fill()}limb(g,[H,[H[0]+34,H[1]+12]],lie?56:60,lt);g.fillStyle=LINE;g.beginPath();g.arc(H[0]+16,H[1]-8,6.5,0,7);g.fill();g.beginPath();g.ellipse(H[0]+58,H[1]+4,10,8,0,0,7);g.fill();g.restore();return}
+ const t=p.t||0,hip=[0,0],neck=[Math.sin(t)*112,-Math.cos(t)*112],sh=[neck[0]*.9,neck[1]*.9],arm=i=>{const e=J(sh,p.A[i],62);return [sh,e,J(e,p.A[i+1],58)]},leg=i=>{const o=[i?-9:9,6],k=J(o,p.L[i],80);return [o,k,J(k,p.L[i+1],78)]},a1=arm(0),a2=arm(2),l1=leg(0),l2=leg(2),ha=t+(p.h||0),C=[neck[0]+Math.sin(ha)*56,neck[1]-Math.cos(ha)*56],low=Math.max(...[...l1,...l2,...a1,...a2].map(q=>q[1]+18),hip[1]+34)
+ g.translate(-(t?neck[0]*.35:0),200-low-(p.air||0));const foot=l=>{const q=l[2],d=p.back?0:20;limb(g,[q,[q[0]+d,q[1]+2]],22,LINE)},hand=a=>{g.fillStyle=lt;g.strokeStyle=LINE;g.lineWidth=5;g.beginPath();g.arc(...a[2],15,0,7);g.fill();g.stroke()}
+ limb(g,l1,30,mix(col,-.5));foot(l1);limb(g,a1,25,far);hand(a1);limb(g,l2,30,dk);foot(l2);limb(g,[hip,sh],64,col)
+ g.save();g.translate(...C);g.rotate(ha);g.lineWidth=9;g.strokeStyle=LINE;g.fillStyle=p.back?dk:lt;g.beginPath();g.arc(0,0,46,0,7);g.stroke();g.fill();if(!p.back){g.fillStyle=dk;g.beginPath();g.arc(0,0,46,Math.PI*.93,Math.PI*1.86);g.quadraticCurveTo(4,-14,-45,10);g.fill()
+  g.fillStyle=g.strokeStyle=LINE;g.lineWidth=5;g.lineCap='round';const m=p.m||'smile',eye=x=>{g.beginPath();if(m==='laugh'||m==='sleep'||m==='cry')g.arc(x,m==='laugh'?5:-1,7,m==='laugh'?Math.PI:0,m==='laugh'?Math.PI*2:Math.PI);else{g.arc(x,1,5.5,0,7);g.fill();g.beginPath()}g.stroke()};eye(6);eye(30)
+  if(m==='angry'){g.beginPath();g.moveTo(-4,-12);g.lineTo(13,-6);g.moveTo(38,-12);g.lineTo(24,-6);g.stroke()}g.beginPath();if(m==='smile')g.arc(18,16,10,.2,2.7);else if(m==='sleep'){g.moveTo(12,23);g.lineTo(24,23)}else if(m==='cry'||m==='angry')g.arc(18,30,9,3.5,5.9);else if(m==='talk')g.ellipse(18,23,8,6,0,0,7);else if(m==='shock')g.ellipse(18,25,9,12,0,0,7);else{g.arc(18,17,13,0,Math.PI);g.closePath()}if(['talk','shock','laugh'].includes(m))g.fill();g.stroke()
+  if(m==='cry'){g.fillStyle='#4fb7ee';for(const x of [4,32]){g.beginPath();g.ellipse(x,17,5,9,0,0,7);g.fill()}}}g.restore()
+ limb(g,a2,25,col);hand(a2);g.restore()}
+const NAMES={walkCycle:'Walk',sneakCycle:'Sneak',panicRun:'Run',slapstickLaunch:'Launch'}
+const poseName=s=>s.name||NAMES[s.action]
+const $=id=>document.getElementById(id),c=$('stage'),ctx=c.getContext('2d'),imgs=stamps.map(s=>{if(!s.src)return;const i=new Image;i.src=s.src;return i}),audio=new Audio
+const dims={'16:9':[1280,720],'9:16':[720,1280],'4:3':[1120,840],'1:1':[960,960]},COL={broz:'#d07800',goat:'#0a857e'},FREE='#d43a2c',KEY='bgs-director-easy'
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),blank=()=>({hold:12,note:'',actors:[],strokes:[],cam:null})
+let frames=[blank()],idx=0,sel=null,tool='move',ratio='16:9',extra='',edited=false,tick=0,playing=false,t0=0,drag=null,view={z:1,x:0,y:0},base=1,voiceName='',undoS=[],redoS=[],saved=true
+const pts=new Map,F=()=>frames[idx],total=()=>frames.reduce((n,f)=>n+f.hold,0),before=i=>frames.slice(0,i).reduce((n,f)=>n+f.hold,0),say=s=>$('msg').textContent=s
+let cast=[],talk=null
+const castOf=k=>cast.find(x=>x.k===k),kind=k=>castOf(k)?.shape||(k&&k.startsWith('goat')?'goat':'broz'),colour=k=>castOf(k)?.color||COL[kind(k)],label=k=>{const o=castOf(k);if(o)return o.name;const n=k.replace(/\D/g,'');return (kind(k)==='goat'?'Goat':'Broz')+(n?' '+n:'')}
+const actorOf=(f,k)=>f.actors.find(a=>a.k===k),A=()=>sel&&sel.k?actorOf(F(),sel.k):null,Arr=()=>sel&&sel.s!=null?F().strokes[sel.s]:null
+// ---- paths
+const len=p=>{let n=0;for(let i=1;i<p.length;i++)n+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return n}
+function along(p,u){let s=clamp(u,0,1)*len(p);for(let i=1;i<p.length;i++){const d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(s<=d&&d)return [p[i-1][0]+(p[i][0]-p[i-1][0])*s/d,p[i-1][1]+(p[i][1]-p[i-1][1])*s/d];s-=d}return p.at(-1)}
+function thin(p,e){if(p.length<3)return p;const [a,b]=[p[0],p.at(-1)],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let m=0,k=0;for(let i=1;i<p.length-1;i++){const d=L?Math.abs((b[0]-a[0])*(a[1]-p[i][1])-(a[0]-p[i][0])*(b[1]-a[1]))/L:Math.hypot(p[i][0]-a[0],p[i][1]-a[1]);if(d>m){m=d;k=i}}return m>e?[...thin(p.slice(0,k+1),e).slice(0,-1),...thin(p.slice(k),e)]:[a,b]}
+// a pen lift often leaves a tiny hook that would flip the arrowhead
+function unhook(p){while(p.length>2){const [a,b,d]=p.slice(-3),u=[b[0]-a[0],b[1]-a[1]],v=[d[0]-b[0],d[1]-b[1]];if(Math.hypot(...v)<22&&u[0]*v[0]+u[1]*v[1]<0)p=p.slice(0,-1);else break}return p}
+const arrowOf=(f,k)=>f.strokes.find(s=>s.type==='arrow'&&s.who===k)
+const ease=u=>u*.45+.55*u*u*(3-2*u)
+function posAt(f,a,u){const s=a.k&&arrowOf(f,a.k);if(!s||s.path.length<2)return [a.x,a.y];const q=along(s.path,ease(u)),o=s.path[0];return [a.x+q[0]-o[0],a.y+q[1]-o[1]]}
+// ---- drawing
+function drawStroke(g,s,hot,quiet){const p=s.path;if(!p.length)return;const col=s.type==='arrow'?(s.who?colour(s.who):FREE):s.color;g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle=col
+ const w=s.type==='arrow'?9:s.width;if(hot){g.save();g.globalAlpha=.3;g.lineWidth=w+14;trace();g.stroke();g.restore()}
+ function trace(){g.beginPath();g.moveTo(...p[0]);if(p.length===1)g.lineTo(p[0][0]+.1,p[0][1]);for(const q of p)g.lineTo(...q)}
+ g.lineWidth=w;trace();g.stroke()
+ if(s.type==='arrow'){const L=len(p);if(L>8){const [x,y]=p.at(-1),[u,v]=along(p,Math.max(0,1-44/L)),a=Math.atan2(y-v,x-u);g.beginPath();for(const q of [-.55,.55]){g.moveTo(x,y);g.lineTo(x-34*Math.cos(a+q),y-34*Math.sin(a+q))}g.stroke()}
+  if(quiet&&s.who)return;const t=s.who?label(s.who):'Whose arrow?';g.font='700 20px system-ui,sans-serif';const tw=g.measureText(t).width+16,[x,y]=p[0],ty=clamp(y-34,2,c.height-30);g.beginPath();g.roundRect(x-tw/2,ty,tw,27,8);g.fill();g.fillStyle=inkOn(col);g.fillText(t,x-tw/2+8,ty+20)}}
+function drawActor(g,a,x=a.x,y=a.y){g.save();g.translate(x,y);g.rotate(a.angle*Math.PI/180);g.scale(a.flip?-a.scale:a.scale,a.scale);const i=imgs[a.id];if(!i)figure(g,stamps[a.id],colour(a.k));else if(i.naturalWidth)g.drawImage(i,-200,-240,400,480);g.restore()}
+// name tag over the head; on the shared picture it is name only, and bigger
+function tag(g,a,png){const does=(a.does||'').trim();if(!png&&!castOf(a.k)&&!does)return;let t=label(a.k)+(does&&!png?': '+does:'');if(t.length>34)t=t.slice(0,33)+'…';const z=png?40:22,col=colour(a.k);g.save();g.font=`700 ${z}px system-ui,sans-serif`;const w=g.measureText(t).width+z*.8,x=clamp(a.x-w/2,4,Math.max(4,c.width-w-4)),y=clamp(a.y-232*a.scale-z*1.3,4,c.height-z*1.5);g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,z*1.36,z*.4);g.fill();g.fillStyle=inkOn(col);g.fillText(t,x+z*.4,y+z*1.02);g.restore()}
+function scene(g,f,guides,u=0){for(const a of f.actors)drawActor(g,a,...posAt(f,a,u));f.strokes.forEach((s,i)=>{if(s.type!=='arrow')drawStroke(g,s)});if(!guides)return
+ f.strokes.forEach((s,i)=>{if(s.type==='arrow')drawStroke(g,s,guides==='edit'&&sel&&sel.s===i,guides==='png')});for(const a of f.actors)tag(g,a,guides==='png')
+ if(f.cam){g.save();g.strokeStyle='#2661ee';g.lineWidth=6;g.setLineDash([18,10]);g.strokeRect(...f.cam);g.setLineDash([]);g.fillStyle='#2661ee';g.font='700 20px system-ui,sans-serif';g.fillText('Close-up',f.cam[0]+10,f.cam[1]+28);g.restore()}}
+const hs=()=>15/(base*view.z)
+function handles(a){const r=a.angle*Math.PI/180,m=(x,y)=>[a.x+a.scale*(x*Math.cos(r)-y*Math.sin(r)),a.y+a.scale*(x*Math.sin(r)+y*Math.cos(r))];return {box:[m(-170,-225),m(170,-225),m(170,225),m(-170,225)],size:m(170,225),turn:m(0,-225)}}
+function paint(){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);const f=F(),live=playing||tick>before(idx),back=refOn&&drawRef(ctx,f)
+ if(!live&&idx&&!back){ctx.globalAlpha=.13;scene(ctx,frames[idx-1]);ctx.globalAlpha=1}
+ ctx.save();const u=live?(tick-before(idx))/Math.max(1,f.hold-1):0;if(live&&f.cam){const [x,y,w]=f.cam;ctx.scale(c.width/w,c.width/w);ctx.translate(-x,-y)}
+ scene(ctx,f,live?null:'edit',u);const a=!live&&A();if(a){const h=handles(a),r=hs();ctx.strokeStyle='#5b3fd1';ctx.lineWidth=2.5/base;ctx.setLineDash([8,6]);ctx.beginPath();h.box.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.stroke();ctx.setLineDash([]);for(const p of [h.size,h.turn]){ctx.beginPath();ctx.arc(...p,r*.72,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.stroke()}}
+ ctx.restore();$('scrub').max=total()-1;$('scrub').value=tick;$('time').textContent=(tick/12).toFixed(1)+' / '+(total()/12).toFixed(1)+' s';$('start').hidden=live||back||!!(f.actors.length||f.strokes.length||f.cam||f.emptyOk)||drag!==null}
+function fit(){[c.width,c.height]=dims[ratio];const s=$('space');base=Math.min(s.clientWidth/c.width,s.clientHeight/c.height);c.style.width=c.width*base+'px';c.style.height=c.height*base+'px';view={z:1,x:0,y:0};place();paint()}
+function place(){c.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.z})`;$('fit').hidden=view.z===1}
+function zoom(k,cx,cy){const r=c.getBoundingClientRect(),z=clamp(view.z*k,1,6),q=z/view.z;view.x-=(cx-r.left)*(q-1);view.y-=(cy-r.top)*(q-1);view.z=z;if(z===1)view.x=view.y=0;place();paint()}
+// ---- undo, autosave
+const snap=()=>JSON.stringify({frames,idx,cast}),mark=()=>{undoS.push(snap());if(undoS.length>80)undoS.shift();redoS=[]}
+function step(a,b){if(!a.length)return;stop();b.push(snap());const v=JSON.parse(a.pop());frames=v.frames;cast=v.cast;sel=null;go(v.idx)}
+const data=()=>({format:'BGS-1',editor:'easy-1',fps:12,ratio,width:c.width,height:c.height,title:$('title').value,place:$('place').value,prompt:edited?$('prompt').value:'',voiceName,cast,media:Object.fromEntries(Object.entries(media).filter(([id])=>frames.some(f=>f.ref?.m===id||f.snd?.m===id)).map(([id,{name,kind,dur,hits}])=>[id,{name,kind,dur,hits}])),frames,stamps:stamps.map(({src,parts,fig,...s})=>({...s,pose:poseName(s)}))})
+function keep(){saved=false;try{localStorage.setItem(KEY,JSON.stringify(data()));saved=true}catch{}}
+const dirty=()=>frames.length>1||F().ref||F().snd||F().actors.length||F().strokes.length||F().note||F().cam||cast.length
+window.onbeforeunload=e=>{if(!saved&&dirty())e.preventDefault()}
+// ---- panels
+function thumb(f){const t=document.createElement('canvas');t.width=c.width/4;t.height=c.height/4;const g=t.getContext('2d');g.scale(.25,.25);scene(g,f,true);return t}
+const btn=(t,fn,cls)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;if(cls)b.className=cls;return b}
+function issues(){const o=[];frames.forEach((f,i)=>{if(!f.actors.length&&!f.strokes.length&&!f.note.trim()&&!f.emptyOk)o.push({i,t:`Beat ${i+1} is blank`,ok:'It is meant to be'});else if(f.actors.length&&!f.emptyOk&&!f.note.trim()&&!f.strokes.length&&!f.actors.some(a=>(a.does||'').trim()))o.push({i,k:f.actors[0].k,t:`Beat ${i+1}: what do they do?`,ok:'Just stand'});f.strokes.forEach((s,k)=>{if(s.type==='arrow'&&!s.who)o.push({i,t:`Beat ${i+1}: whose arrow is this?`,s:k})})});return o}
+function strip(){const el=$('strip'),l=el.scrollLeft,bad=new Set(issues().map(x=>x.i));el.replaceChildren();frames.forEach((f,i)=>{const b=btn('',()=>{$('sheet').hidden=true;go(i);say(TIP[tool])});b.append(thumb(f),`${i+1} · ${f.hold/12<1?(f.hold/12).toFixed(2).replace(/0$/,''):+(f.hold/12).toFixed(2)} s${f.ref||f.snd?' · ref':''}`);b.setAttribute('aria-pressed',i===idx);b.classList.toggle('warn',bad.has(i));el.append(b)});const n=btn('Next beat',nextBeat,'main');n.id='nextBeat';el.append(n);el.scrollLeft=l}
+function subject(){const a=actorOf(F(),talk)||F().actors[0];return a?a.k:null}
+function other(k){const q=F().actors.filter(a=>a.k!==k),o=q.find(a=>kind(a.k)!==kind(k))||q[0];return o?label(o.k):kind(k)==='broz'?'Goat':'Broz'}
+const VERB={thing:['falls','breaks','moves to @','appears','explodes'],animal:['runs','sits','barks','jumps on @','chases @','sleeps']}
+const VERBS2=['walks','runs','jumps','talks to @','laughs at @','cries','dances','falls','picks up @','stops and stares','says "…"']
+function doesRows(){const el=$('does');el.replaceChildren();for(const a of F().actors){const w=document.createElement('div'),l=document.createElement('label'),i=document.createElement('input');w.className='who';l.append(dot(a.k),`What does ${label(a.k)} do?`);i.maxLength=120;i.value=a.does||'';i.dataset.k=a.k;i.id='do-'+a.k;l.htmlFor=i.id;i.placeholder='e.g. '+(VERB[kind(a.k)]||VERBS2)[1];let typed=false
+  i.onfocus=()=>{stop();typed=false;if(talk!==a.k){talk=a.k;chips()}};i.oninput=()=>{const t=actorOf(F(),a.k);if(!t)return;if(!typed){mark();typed=true}t.does=i.value;light()};w.append(l,i);el.append(w)}}
+function chips(){const ch=$('chips'),k=subject();ch.replaceChildren();if(!k)return;for(const v of VERB[kind(k)]||VERBS2){const t=v.replace('@',other(k)),b=btn(t,()=>{mark();const a=actorOf(F(),k);a.does=(a.does?.trim()?a.does.trim()+', then ':'')+t;const i=$('do-'+k);if(i)i.value=a.does;light();strip()});b.onpointerdown=e=>e.preventDefault();b.title=label(k)+' '+t;ch.append(b)}}
+// while you type: update everything except the boxes you are using
+function light(){const bad=new Set(issues().map(x=>x.i));[...$('strip').children].forEach((b,i)=>b.id||b.classList.toggle('warn',bad.has(i)));checks();paint();if(!edited)$('prompt').value=write();keep()}
+function panels(){const f=F(),a=A(),s=Arr();$('props').hidden=!a&&!s;$('actorBox').hidden=!a;$('flip').hidden=!a;$('editCast').hidden=!a||!castOf(a.k);castButtons();refCard();$('ownerBox').hidden=!s||s.type!=='arrow'
+ if(a){const h=$('who');h.replaceChildren();h.append(dot(a.k),label(a.k),kind(a.k)==='thing'?' · pick a shape':' · pick a pose');$('scale').value=a.scale*100;$('tilt').value=a.angle;const tr=$('tray');tr.replaceChildren();stamps.forEach((st,id)=>{if(st.who!==kind(a.k))return;const b=btn('',()=>{mark();A().id=id;sync()});let im;if(st.src){im=new Image;im.src=st.src;im.alt=''}else{im=document.createElement('canvas');im.width=160;im.height=192;const q=im.getContext('2d');q.translate(80,96);q.scale(.38,.38);figure(q,st,colour(a.k))}b.append(im,poseName(st));b.setAttribute('aria-pressed',id===a.id);tr.append(b)})}
+ if(s&&s.type==='arrow'){$('who').textContent='Whose arrow is this?';const o=$('ownerBox');o.replaceChildren();const ks=[...new Set([...f.actors.map(x=>x.k),'broz','goat',...cast.map(x=>x.k)])];for(const k of ks){const b=btn(label(k),()=>{mark();own(F(),Arr(),k);sync()});b.setAttribute('aria-pressed',s.who===k);o.append(b)}}else if(s)$('who').textContent='Drawing'
+ $('beatHead').textContent=`Beat ${idx+1} of ${frames.length}`;if(document.activeElement!==$('note'))$('note').value=f.note
+ if(a)talk=a.k;if(!$('does').contains(document.activeElement))doesRows();chips()
+ const h=$('holds');h.replaceChildren();for(const [t,n] of [['½ s',6],['1 s',12],['1½ s',18],['2 s',24]]){const b=btn(t,()=>{mark();F().hold=n;tick=before(idx);sync()});b.setAttribute('aria-pressed',f.hold===n);h.append(b)}
+ $('prev').disabled=!idx;$('next').disabled=idx===frames.length-1;$('undo').disabled=!undoS.length;$('redo').disabled=!redoS.length
+ checks()}
+function checks(){const cl=$('checks'),is=issues();cl.replaceChildren();const item=(t,fn,ok,okFn,cls)=>{const li=document.createElement('li'),b=btn(t,fn);if(cls)b.className=cls;li.append(b);if(ok)li.append(btn(ok,okFn));cl.append(li)}
+ for(const x of is)item(x.t,()=>{go(x.i);if(x.s!=null){setTool('move');sel={s:x.s};sync()}else if(x.k)$('do-'+x.k)?.focus()},x.ok,()=>{mark();frames[x.i].emptyOk=true;sync()})
+ if(!is.length){const li=document.createElement('li');li.className='ok';li.textContent='All clear. Ready to share.';cl.append(li)}
+ for(const x of ideas())item(x.t,()=>{go(x.i);setRef(true)})}
+// where a reference would really help
+function ideas(){const o=[];frames.forEach((f,i)=>{const t=(f.note+' '+f.actors.map(a=>a.does||'').join(' ')).toLowerCase(),mv=t.match(/danc|fight|punch|kick|flip|spin|climb/),so=t.match(/\bsing|song|music|\bsays?\b|\btalks?\b/);if(mv&&!f.ref)o.push({i,t:`Tip: beat ${i+1} would copy better with a video of the ${mv[0]==='danc'?'dance':'move'}`});else if(so&&!f.snd&&!voiceName)o.push({i,t:`Tip: add the ${/song|music|sing/.test(so[0])?'song':'voice'} to beat ${i+1} for exact timing`})});return o.slice(0,2)}
+function sync(){panels();strip();paint();if(!edited)$('prompt').value=write();keep()}
+function go(i){stop();idx=clamp(i,0,frames.length-1);tick=before(idx);cue();if(!(sel&&sel.k&&actorOf(F(),sel.k)))sel=null;sync();$('strip').children[idx].scrollIntoView({block:'nearest',inline:'nearest'})}
+const TIP={move:'Tap a character to pick a pose. Drag to move, corner dot to resize, top dot to turn.',arrow:'Drag from Broz or Goat to where they go.',pen:'Draw anything on this beat.',erase:'Tap an arrow or drawing to rub it out.',camera:'Drag a box. The camera zooms into it.'}
+function setTool(t){stop();tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));c.style.cursor=t==='move'?'grab':'crosshair';if(t!=='move')sel=null;say(TIP[t]);panels();paint()}
+// ---- characters and beats
+function own(f,s,k){f.strokes=f.strokes.filter(x=>x===s||!(x.type==='arrow'&&x.who===k));if(s){s.who=k;s.color=colour(k);sel={s:f.strokes.indexOf(s)}}
+ if(s&&!actorOf(f,k)){const p=s.path[0],prev=frames.slice(0,frames.indexOf(f)).reverse().map(q=>actorOf(q,k)).find(Boolean);f.actors.push(prev?{...prev,x:p[0],y:p[1]}:make(k,p[0],p[1]))}}
+const pose0=w=>{const i=stamps.findIndex(s=>s.who===w&&poseName(s)==='Stand');return i<0?stamps.findIndex(s=>s.who===w):i}
+const make=(k,x,y)=>({k,id:pose0(kind(k)),x,y,scale:Math.min(c.width/790,c.height/570)*(kind(k)==='goat'?.76:/^(animal|thing)$/.test(kind(k))?.72:1),angle:0,flip:false})
+function add(who){stop();if(castOf(who)&&actorOf(F(),who)){setTool('move');sel={k:who};sync();say(`${label(who)} is already in this beat.`);return}mark();let k=who,n=2;while(actorOf(F(),k))k=who+n++;const a=make(k,c.width*(who==='broz'?.3:.68),c.height*.55);if(who==='goat'&&!F().actors.some(x=>kind(x.k)==='goat'))a.flip=true;if(n>2)a.x=clamp(a.x+90*(n-2),0,c.width);if(castOf(who)){const far=x=>Math.min(9,...F().actors.map(o=>Math.abs(o.x/c.width-x)));a.x=c.width*[.5,.3,.7,.14,.86].reduce((p,q)=>far(q)>far(p)+.02?q:p)}F().actors.push(a);setTool('move');sel={k};sync();say(`Pick a pose for ${label(k)}, then choose Arrow to make them move.`)}
+const SW=['#e6457a','#7b5cff','#2f8fff','#1fa860','#ff6a2b','#c93030','#8a5a2b','#5b6478'];let ed=null
+function castButtons(){for(const id of ['castBar','startCast']){const el=$(id);el.replaceChildren(...['broz','goat',...cast.map(x=>x.k)].map(k=>{const b=btn('',()=>add(k));b.append(dot(k),'+ '+label(k));b.dataset.add=k;return b}),btn('+ New character',()=>castDialog()))}}
+const dot=k=>{const d=document.createElement('i');d.className='dot';d.style.background=colour(k);return d}
+function castDialog(k){stop();const o=castOf(k);ed={k,color:o?.color||SW[cast.length%SW.length],shape:o?.shape||'person'};$('castHead').textContent=o?'Edit '+o.name:'New character';$('cName').value=o?.name||'';$('cLook').value=o?.look||'';$('cDel').hidden=!o;draw();$('castDlg').showModal();$('cName').focus()
+ function draw(){const pick=document.createElement('input');pick.type='color';pick.value=ed.color;pick.setAttribute('aria-label','Any colour');pick.oninput=()=>{ed.color=pick.value;for(const b of $('sw').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.c===ed.color)};$('sw').replaceChildren(...SW.map(x=>{const b=btn('',()=>{ed.color=x;draw()});b.type='button';b.dataset.c=x;b.style.background=x;b.setAttribute('aria-label','Colour '+x);b.setAttribute('aria-pressed',x===ed.color);return b}),pick)
+  $('shapes').replaceChildren(...[['person','Person'],['animal','Animal'],['thing','Thing']].map(([v,t])=>{const b=btn(t,()=>{ed.shape=v;draw()});b.type='button';b.setAttribute('aria-pressed',v===ed.shape);return b}))}}
+$('cCancel').onclick=()=>$('castDlg').close();$('editCast').onclick=()=>castDialog(A().k)
+$('castDlg').querySelector('form').onsubmit=()=>{mark();const o={k:ed.k||'c'+(Math.max(0,...cast.map(x=>+x.k.slice(1)))+1),name:$('cName').value.trim()||'Character',color:ed.color,shape:ed.shape,look:$('cLook').value.trim()},old=castOf(o.k)
+ if(old){if(old.shape!==o.shape)for(const f of frames)for(const a of f.actors)if(a.k===o.k){const n=poseName(stamps[a.id]),i=stamps.findIndex(s=>s.who===o.shape&&poseName(s)===n);a.id=i<0?pose0(o.shape):i}Object.assign(old,o);for(const f of frames)for(const s of f.strokes)if(s.who===o.k)s.color=o.color;sync()}else{cast.push(o);undoS.pop();add(o.k)}}
+$('cDel').onclick=()=>{mark();const k=ed.k;for(const f of frames){f.actors=f.actors.filter(a=>a.k!==k);f.strokes=f.strokes.filter(s=>s.who!==k);for(const q of ['ref','snd'])if(f[q]?.who===k)f[q].who=null}cast=cast.filter(x=>x.k!==k);sel=null;$('castDlg').close();sync();say('Deleted. Undo brings them back.')}
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool))
+function nextBeat(){stop();mark();const f=F(),n=frames[idx+1],carry=f.actors.map(a=>{const [x,y]=posAt(f,a,1);const {does,...b}=a;return {...b,x:Math.round(x),y:Math.round(y)}}),isBlank=n&&!n.ref&&!n.snd&&!n.actors.length&&!n.strokes.length&&!n.note&&!n.cam&&!n.emptyOk
+ if(isBlank)n.actors=carry;else frames.splice(idx+1,0,{...blank(),actors:carry});sel=null;go(idx+1);say(carry.length?`Beat ${idx+1}. Everyone starts where they ended up.`:`Beat ${idx+1}.`)}
+$('scale').onpointerdown=$('tilt').onpointerdown=()=>mark();$('scale').oninput=()=>{A().scale=$('scale').value/100;paint()};$('tilt').oninput=()=>{A().angle=+$('tilt').value;paint()};$('scale').onchange=$('tilt').onchange=()=>sync()
+$('flip').onclick=()=>{mark();A().flip=!A().flip;sync()}
+function removeSel(){if(!sel)return;mark();const f=F();if(sel.k){f.actors=f.actors.filter(a=>a.k!==sel.k);f.strokes=f.strokes.filter(s=>s.who!==sel.k)}else f.strokes.splice(sel.s,1);sel=null;sync()}
+$('remove').onclick=removeSel
+{let typed=false;$('note').onfocus=()=>{stop();typed=false};$('note').oninput=()=>{if(!typed){mark();typed=true}F().note=$('note').value;light()}}
+const shift=(a,b)=>{if(!frames[b])return;mark();frames.splice(b,0,frames.splice(a,1)[0]);go(b)};$('prev').onclick=()=>shift(idx,idx-1);$('next').onclick=()=>shift(idx,idx+1)
+$('copy').onclick=()=>{mark();frames.splice(idx+1,0,structuredClone(F()));go(idx+1)};$('del').onclick=()=>{mark();frames.splice(idx,1);if(!frames.length)frames=[blank()];go(Math.min(idx,frames.length-1))}
+$('undo').onclick=()=>step(undoS,redoS);$('redo').onclick=()=>step(redoS,undoS);$('fit').onclick=fit
+// ---- pointer
+const xy=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]}
+const hit=(x,y,pad=0)=>F().actors.findLast(a=>{const r=-a.angle*Math.PI/180,dx=x-a.x,dy=y-a.y;return Math.abs(dx*Math.cos(r)-dy*Math.sin(r))<145*a.scale+pad&&Math.abs(dx*Math.sin(r)+dy*Math.cos(r))<215*a.scale+pad})
+const near=(s,x,y,d)=>{const n=Math.max(1,Math.ceil(len(s.path)/10));for(let i=0;i<=n;i++){const q=along(s.path,i/n);if(Math.hypot(q[0]-x,q[1]-y)<d)return true}return false}
+function rub(x,y){const f=F(),n=f.strokes.length;f.strokes=f.strokes.filter(s=>!near(s,x,y,Math.max(18,hs())));if(f.cam&&tool==='erase'){const [a,b,w,h]=f.cam,d=16;if(x>a-d&&x<a+w+d&&y>b-d&&y<b+h+d&&(Math.abs(x-a)<d||Math.abs(x-a-w)<d||Math.abs(y-b)<d||Math.abs(y-b-h)<d))f.cam=null}return n!==f.strokes.length}
+c.onpointerdown=e=>{stop();if(tick!==before(idx)){tick=before(idx);paint()}try{c.setPointerCapture(e.pointerId)}catch{}pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){cancel();const [a,b]=pts.values();drag={pinch:Math.hypot(a[0]-b[0],a[1]-b[1]),mid:[(a[0]+b[0])/2,(a[1]+b[1])/2]};return}
+ const [x,y]=xy(e),f=F();mark();drag={x,y,from:snap()}
+ if(tool==='move'){const a=A();if(a){const h=handles(a);for(const m of ['size','turn'])if(Math.hypot(h[m][0]-x,h[m][1]-y)<hs()*1.5){drag.mode=m;return}}
+  const b=hit(x,y);if(b){sel={k:b.k};const s=arrowOf(f,b.k);Object.assign(drag,{mode:'move',ox:b.x,oy:b.y,path:s&&s.path.map(p=>[...p]),s})}else{const i=f.strokes.findLastIndex(s=>near(s,x,y,Math.max(16,hs())));sel=i<0?null:{s:i};if(i<0&&view.z>1)Object.assign(drag,{mode:'pan',cx:e.clientX-view.x,cy:e.clientY-view.y})}panels();paint()}
+ else if(tool==='arrow'){const b=hit(x,y)||f.actors.filter(a=>Math.hypot(a.x-x,a.y-y)<330*a.scale).sort((p,q)=>Math.hypot(p.x-x,p.y-y)-Math.hypot(q.x-x,q.y-y))[0];const s={type:'arrow',who:b?b.k:null,color:b?colour(b.k):FREE,width:9,path:[[Math.round(x),Math.round(y)]]};if(b)f.strokes=f.strokes.filter(q=>!(q.type==='arrow'&&q.who===b.k));f.strokes.push(s);drag.s=s;paint()}
+ else if(tool==='pen'){const s={type:'pen',color:'#201c2f',width:7,path:[[Math.round(x),Math.round(y)]]};f.strokes.push(s);drag.s=s;paint()}
+ else if(tool==='erase'){rub(x,y);paint()}}
+c.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(!drag)return
+ if(drag.pinch){const [a,b]=pts.values();if(!b)return;const d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];view.x+=m[0]-drag.mid[0];view.y+=m[1]-drag.mid[1];drag.mid=m;zoom(d/drag.pinch,...m);drag.pinch=d;return}
+ const [x,y]=xy(e),a=A();if(drag.mode==='pan'){view.x=e.clientX-drag.cx;view.y=e.clientY-drag.cy;place();return}
+ if(drag.mode==='move'){const dx=x-drag.x,dy=y-drag.y;a.x=Math.round(drag.ox+dx);a.y=Math.round(drag.oy+dy);if(drag.s)drag.s.path=drag.path.map(p=>[Math.round(p[0]+dx),Math.round(p[1]+dy)])}
+ else if(drag.mode==='size')a.scale=clamp(Math.hypot(x-a.x,y-a.y)/Math.hypot(170,225),.2,2.6);else if(drag.mode==='turn')a.angle=Math.round((Math.atan2(y-a.y,x-a.x)*180/Math.PI+90+540)%360-180)
+ else if(drag.s){const p=drag.s.path,q=p.at(-1);if(Math.hypot(x-q[0],y-q[1])>3)p.push([Math.round(x),Math.round(y)])}
+ else if(tool==='erase')rub(x,y);else if(tool==='camera'){const k=c.width/c.height,w=Math.min(c.width,Math.max(Math.abs(x-drag.x),Math.abs(y-drag.y)*k));if(w>90)F().cam=[clamp(x<drag.x?drag.x-w:drag.x,0,c.width-w),clamp(y<drag.y?drag.y-w/k:drag.y,0,c.height-w/k),w,w/k].map(Math.round)}
+ paint()}
+function cancel(){if(drag&&drag.from){const v=JSON.parse(drag.from);frames=v.frames;undoS.pop()}drag=null}
+function up(e){pts.delete(e.pointerId);if(!drag)return;const d=drag;if(d.pinch){if(pts.size<2)drag=null;return}drag=null
+ if(tool==='arrow'&&d.s){const s=d.s;s.path=unhook(thin(s.path,2.5));if(len(s.path)<24){F().strokes=JSON.parse(d.from).frames[idx].strokes;say('Drag further to make an arrow.')}else if(s.who)say(`${label(s.who)} will follow that arrow. Press Play to see it, or Next beat to carry on.`);else{sel={s:F().strokes.indexOf(s)};setTimeout(()=>{setTool('move');sel={s:F().strokes.indexOf(s)};sync();say('Tell me whose arrow this is.')})}}
+ if(tool==='pen'&&d.s)d.s.path=thin(d.s.path,1.2);if(snap()===d.from)undoS.pop();sync()}
+c.onpointerup=c.onpointercancel=up;c.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)}
+// ---- play
+function seek(n){tick=clamp(n,0,total()-1);let i=0,a=tick;while(a>=frames[i].hold)a-=frames[i++].hold;if(i!==idx){idx=i;sel=null;panels();[...$('strip').children].forEach((b,j)=>b.id||b.setAttribute('aria-pressed',j===i))}if(playing){if(cueAt!==idx)runMedia()}else cue();paint()}
+function stop(){if(!playing)return;playing=false;audio.pause();quiet();$('play').textContent='Play'}
+function loop(now){if(!playing)return;const n=Math.floor((now-t0)*.012);if(n>=playTo){const one=playTo<total()||beatOnly;stop();seek(one?before(idx):total()-1);return}if(n!==tick)seek(n);requestAnimationFrame(loop)}
+let playTo=0,beatOnly=false,cueAt=-1
+$('playBeat').onclick=()=>{stop();start(true)};$('play').onclick=()=>{if(playing){stop();return}start(false)}
+function start(one){$('sheet').hidden=true;beatOnly=one;if(one)tick=before(idx);else if(tick>=total()-1)tick=0;playTo=one?before(idx)+F().hold:total();cueAt=-1;playing=true;sel=null;$('play').textContent='Pause';t0=performance.now()-tick*1000/12;if(audio.src){audio.currentTime=tick/12;audio.play().catch(()=>say('That voice file will not play. Try WAV or MP3.'))}seek(tick);requestAnimationFrame(loop)}
+$('scrub').oninput=()=>{stop();seek(+$('scrub').value)}
+$('voice').onchange=()=>{const f=$('voice').files[0];if(!f)return;voiceName=f.name;audio.src=URL.createObjectURL(f);say('Voice added: '+f.name+'. Send that file to Claude too.');keep()}
+// ---- reference: one video or picture (ref) and one sound (snd) per beat
+let refOn=false;const media={},SLOT={video:'ref',image:'ref',audio:'snd'},COPY={video:['movement','timing','camera','mood','look'],image:['pose','look','place','mood'],audio:['timing','words','music','mood']},DEF={video:['movement','timing'],image:['pose'],audio:['timing']}
+const secs=t=>(Math.floor(t/60)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+(t%1).toFixed(1).slice(1):t.toFixed(1)+' s'),live2=f=>['ref','snd'].map(q=>f[q]&&media[f[q].m]).filter(m=>m&&m.el)
+const db=()=>new Promise((r,j)=>{const q=indexedDB.open('bgs-director-media',1);q.onupgradeneeded=()=>q.result.createObjectStore('m');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)}),dbDo=async(mode,fn)=>{try{const d=await db();return await new Promise((r,j)=>{const q=fn(d.transaction('m',mode).objectStore('m'));q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)})}catch{}}
+const kindOf=f=>{const t=f.type.split('/')[0];return SLOT[t]?t:/\.(mp4|mov|webm|mkv|m4v)$/i.test(f.name)?'video':/\.(mp3|wav|m4a|ogg|aac|flac)$/i.test(f.name)?'audio':/\.(png|jpe?g|webp|gif)$/i.test(f.name)?'image':null}
+async function openMedia(id,blob,name,k){const url=URL.createObjectURL(blob),el=k==='image'?new Image:document.createElement(k);if(k==='image'){el.src=url;await el.decode()}else{el.preload='auto';el.playsInline=true;await new Promise((r,j)=>{el.onloadeddata=r;el.onerror=()=>j(Error('codec'));el.src=url;el.load();setTimeout(()=>j(Error('slow')),15000)});el.onseeked=()=>{if(!playing)paint()}}
+ const m=media[id]={name,kind:k,dur:k==='image'?0:el.duration,hits:media[id]?.hits||[],el,url,blob};if(k!=='image')listen(m);return m}
+// loudness curve (50 per second) and the sudden loud moments
+async function listen(m){if(m.blob.size>2e8)return;try{const ac=new OfflineAudioContext(1,1,22050),b=await ac.decodeAudioData(await m.blob.arrayBuffer()),d=b.getChannelData(0),n=Math.floor(b.sampleRate/50),e=[];for(let i=0;i+n<=d.length;i+=n){let q=0;for(let j=0;j<n;j++)q+=d[i+j]*d[i+j];e.push(Math.sqrt(q/n))}
+ let top=0;for(const v of e)top=Math.max(top,v);if(top>.002){m.env=e.map(v=>v/top);const h=[];for(let i=1;i<e.length;i++){let p=0;const a=Math.max(0,i-6);for(let j=a;j<i;j++)p+=m.env[j];p/=i-a;let near=0;for(let j=Math.max(0,i-20);j<Math.min(e.length,i+50);j++)near=Math.max(near,m.env[j]);if(m.env[i]>.05&&m.env[i]>near*.3&&m.env[i]>p*1.45&&(!h.length||i/50-h.at(-1)>.12))h.push(+(i/50).toFixed(2))}if(m.env[0]>.3)h.unshift(0);m.hits=h.slice(0,2000)}}catch{}if(!edited)$('prompt').value=write();refCard();keep()}
+const span=f=>f.hold/12,hitsIn=(f,q)=>{const m=media[f[q].m];return (m?.hits||[]).filter(t=>t>=f[q].start-.02&&t<f[q].start+span(f)).map(t=>Math.max(0,t-f[q].start))}
+function drawRef(g,f){const r=f.ref,m=r&&media[r.m];if(!m||!m.el)return false;const e=m.el,w=e.videoWidth||e.naturalWidth,h=e.videoHeight||e.naturalHeight;if(!w)return false;const k=Math.min(c.width/w,c.height/h);g.save();g.globalAlpha=r.op??.5;g.drawImage(e,(c.width-w*k)/2,(c.height-h*k)/2,w*k,h*k);g.restore();return true}
+function cue(){const f=F(),o=(tick-before(idx))/12;for(const q of ['ref','snd']){const r=f[q],m=r&&media[r.m];if(!m?.el||m.kind==='image')continue;const t=Math.min(r.start+o,Math.max(0,m.dur-.05));if(Math.abs(m.el.currentTime-t)>.02)m.el.currentTime=t}}
+function quiet(){for(const m of Object.values(media))if(m.el&&m.kind!=='image')m.el.pause()}
+function runMedia(){cueAt=idx;const f=F(),now=live2(f),o=(tick-before(idx))/12;for(const m of Object.values(media))if(m.el&&m.kind!=='image'&&!now.includes(m))m.el.pause();for(const q of ['ref','snd']){const r=f[q],m=r&&media[r.m];if(!m?.el||m.kind==='image')continue;const t=r.start+o;if(t>=m.dur-.03){m.el.pause();continue}if(Math.abs(m.el.currentTime-t)>.15)m.el.currentTime=t;m.el.muted=q==='ref'&&!!(f.snd||audio.src);m.el.play().catch(()=>{})}}
+function setRef(on){refOn=on;$('refBtn').setAttribute('aria-pressed',on);$('refCard').hidden=!on;cue();refCard();paint();if(on)$('refCard').scrollIntoView({block:'nearest'})}
+$('refBtn').onclick=()=>{$('sheet').hidden=true;setRef(!refOn)}
+const unfold={};let finding=null;const pickRef=(accept,find)=>{finding=find||null;$('refFile').accept=accept;$('refFile').value='';$('refFile').click()}
+$('refFile').onchange=()=>{const f=$('refFile').files[0];if(f)addRef(f,finding)}
+async function addRef(file,find){const k=kindOf(file);if(!k){say('Use a video, a sound or a picture.');return}stop();const at=F(),id=file.name+'|'+file.size;say('Loading '+file.name+'…');try{if(!media[id]?.el)await openMedia(id,file,file.name,k)}catch{delete media[id];say(`This browser cannot play ${file.name}. Try an MP4 video or an MP3 or WAV sound.`);return}
+ if(file.size<3e8)dbDo('readwrite',s=>s.put(file,id));mark();if(find&&media[find]?.kind===k){for(const f of frames)for(const q of ['ref','snd'])if(f[q]?.m===find)f[q].m=id;if(find!==id)delete media[find]}else at[SLOT[k]]={m:id,start:0,copy:[...DEF[k]],who:null,note:'',...(k==='audio'?{}:{op:.5})}
+ refOn||setRef(true);cue();sync();say(k==='audio'?'Sound added. Move the slider to the part you want.':k==='video'?'Video added. Move the slider to the part you want, then draw over it.':'Picture added. Draw over it.')}
+function refCard(){if(!refOn)return;const f=F(),box=$('slots');if(box.contains(document.activeElement)&&/^(INPUT)$/.test(document.activeElement.tagName))return;box.replaceChildren();$('refHint').textContent=f.ref||f.snd?'It shows faintly behind your drawing and plays with this beat. It never appears in the finished clip.':'Film yourself doing the move, or use any clip, song or photo. It sits faintly behind your drawing so you can copy it.'
+ for(const q of ['ref','snd']){const r=f[q],el=document.createElement('div');el.className='slot';box.append(el);if(!r){const b=btn(q==='ref'?'+ Video or picture':'+ Sound',()=>pickRef(q==='ref'?'video/*,image/*':'audio/*'));el.append(b);continue}
+  const m=media[r.m],k=m.kind,h=document.createElement('strong');h.textContent=m.name;h.title=m.name;el.append(h);const row=(...x)=>{const d=document.createElement('div');d.className='row';d.append(...x);el.append(d);return d},edit=fn=>()=>{mark();fn();sync()}
+  if(!m.el){const p=document.createElement('p');p.className='hint';p.style.margin=0;p.textContent='This file is not loaded. Choose it again to see it.';el.append(p);row(btn('Find file',()=>pickRef(k+'/*',r.m)),btn('Remove',edit(()=>delete f[q])));continue}
+  if(k!=='image'){const cv=document.createElement('canvas');cv.width=528;cv.height=92;cv.setAttribute('aria-label','Loudness of this part');if(m.env)el.append(cv);const s=document.createElement('input'),out=document.createElement('span');s.type='range';s.min=0;s.max=Math.max(0,m.dur-.1).toFixed(1);s.step=.05;s.value=r.start;s.setAttribute('aria-label','Start of the part you want')
+   const show=()=>{out.textContent=`From ${secs(r.start)} to ${secs(Math.min(m.dur,r.start+span(f)))} of ${secs(m.dur)}`;if(m.env)wave(cv.getContext('2d'),m,r.start,span(f),528,92)},move=v=>{r.start=+clamp(v,0,Math.max(0,m.dur-.1)).toFixed(2);s.value=r.start;show();cue();paint()};s.onpointerdown=()=>{stop();mark()};s.oninput=()=>move(+s.value);s.onchange=()=>{s.blur();sync()};show();el.append(s,out);row(btn('−0.1 s',edit(()=>move(r.start-.1))),btn('+0.1 s',edit(()=>move(r.start+.1))))
+   if(idx<frames.length-1&&r.start+span(f)<m.dur-.1)row(btn('Carry on through later beats',edit(()=>{let t=r.start+span(f),n=0;for(let i=idx+1;i<frames.length&&t<m.dur-.1;i++){const g=frames[i];if(!g[q]||g[q].m===r.m){g[q]={...r,copy:[...r.copy],start:+t.toFixed(2)};n++}t+=span(g)}say(`${m.name} now carries on through ${n} more beat${n===1?'':'s'}.`)})))}
+  if(k!=='audio'){const l=document.createElement('label'),s=document.createElement('input');l.className='sl';l.style.margin=0;s.type='range';s.min=0;s.max=100;s.value=(r.op??.5)*100;s.oninput=()=>{r.op=s.value/100;paint()};s.onchange=()=>{s.blur();keep()};l.append('Show',s);el.append(l)}
+  const fold=document.createElement('details'),su=document.createElement('summary'),outer=el;su.textContent=`Copy: ${r.copy.join(', ')||'the idea'} · for ${r.who?label(r.who):'everyone'}`;fold.append(su);fold.open=!!unfold[q];fold.ontoggle=()=>unfold[q]=fold.open;outer.append(fold);const put=(...x)=>{const d=document.createElement('div');d.className='row';d.append(...x);fold.append(d)}
+  put('Claude should copy the:',...COPY[k].map(v=>{const b=btn(v,edit(()=>{r.copy=r.copy.includes(v)?r.copy.filter(x=>x!==v):[...r.copy,v]}));b.setAttribute('aria-pressed',r.copy.includes(v));return b}))
+  if(f.actors.length){put('Who is it for?',...[null,...f.actors.map(a=>a.k)].map(v=>{const b=btn(v?label(v):'Everyone',edit(()=>{r.who=v}));b.setAttribute('aria-pressed',(r.who||null)===v);return b}))}
+  const n=document.createElement('input');n.type='text';n.maxLength=160;n.value=r.note||'';n.placeholder='Anything special? e.g. only the arms';n.setAttribute('aria-label','Reference note');let typed=false;n.onfocus=()=>typed=false;n.oninput=()=>{if(!typed){mark();typed=true}r.note=n.value;light()};fold.append(n);row(btn('Change file',()=>pickRef(k==='audio'?'audio/*':'video/*,image/*')),btn('Remove',edit(()=>{quiet();delete f[q]})))}}
+function wave(g,m,start,len,w,h,pad=.5){const a=start-pad,b=start+len+pad,X=t=>(t-a)/(b-a)*w;g.fillStyle='#12131a';g.fillRect(0,0,w,h);g.fillStyle='#2f3446';g.fillRect(X(start),0,X(start+len)-X(start),h);for(let x=0;x<w;x+=4){const v=m.env[Math.floor((a+x/w*(b-a))*50)]||0,t=a+x/w*(b-a);g.fillStyle=t>=start&&t<start+len?'#4fd6cb':'#4b5166';g.fillRect(x,h/2-v*h*.46,3,Math.max(2,v*h*.92))}g.fillStyle='#ffca50';for(const t of m.hits)if(t>=start-.02&&t<start+len)g.fillRect(X(Math.max(t,start)),0,3,h)}
+{const z=$('space');let n=0;z.ondragenter=e=>{e.preventDefault();n++;z.classList.add('drop')};z.ondragleave=()=>{if(--n<=0){n=0;z.classList.remove('drop')}};z.ondragover=e=>e.preventDefault();z.ondrop=e=>{e.preventDefault();n=0;z.classList.remove('drop');const f=e.dataTransfer.files[0];if(f)/\.json$/i.test(f.name)?openBoard(f):addRef(f)}}
+async function restoreMedia(){for(const id of Object.keys(media)){if(media[id].el)continue;const b=await dbDo('readonly',s=>s.get(id));if(b)try{await openMedia(id,b,media[id].name,media[id].kind)}catch{}}cue();refCard();paint()}
+// ---- the picture that lets Claude see your reference: stills from the video, loudness of the sound
+async function stills(m,times,w,h){const v=document.createElement('video');v.muted=true;v.preload='auto';v.src=m.url;await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=j;setTimeout(j,10000)});const o=[];for(const t of times){await new Promise(r=>{v.onseeked=r;setTimeout(r,2500);v.currentTime=Math.min(t,m.dur-.03)+.001});const q=document.createElement('canvas');q.width=w;q.height=h;q.getContext('2d').drawImage(v,0,0,w,h);o.push(q)}v.removeAttribute('src');v.load();return o}
+async function refPNG(){const rows=[];frames.forEach((f,i)=>{for(const q of ['ref','snd']){const m=f[q]&&media[f[q].m];if(m?.el)rows.push({f,i,r:f[q],m})}});if(!rows.length)return null
+ const W=1920,cell=W/6-8;let total=0;for(const x of rows){const e=x.m.el;if(x.m.kind==='audio')x.h=150;else{const a=(e.videoHeight||e.naturalHeight)/(e.videoWidth||e.naturalWidth);x.h=Math.min(Math.round(cell*a),480);x.w=Math.round(x.h/a)}x.y=total;x.sound=x.m.kind==='video'&&x.m.env?70:0;total+=x.h+92+x.sound}
+ const o=document.createElement('canvas');o.width=W;o.height=total;const g=o.getContext('2d');g.fillStyle='#171822';g.fillRect(0,0,W,total)
+ for(const {f,i,r,m,y,h,w,sound} of rows){const len=Math.min(span(f),m.dur-r.start),when=t=>(before(i)/12+t).toFixed(2)+' s';g.fillStyle='#ffca50';g.font='700 26px system-ui,sans-serif';g.fillText(`Beat ${i+1} · ${m.name}${m.kind==='image'?'':` · ${secs(r.start)} to ${secs(r.start+len)}`} · copy: ${r.copy.join(', ')||'the idea'}${r.who?' · for '+label(r.who):''}`,10,y+34,W-20)
+  if(m.kind==='image')g.drawImage(m.el,4,y+48,w,h);else if(m.kind==='video'){const at=Array.from({length:6},(_,j)=>j/5*len*.98);let pics=[];try{pics=await stills(m,at.map(t=>r.start+t),w,h)}catch{}g.font='600 20px system-ui,sans-serif';pics.forEach((p,j)=>{const x=j*(cell+8)+4;g.drawImage(p,x,y+48);g.fillStyle='#fff';g.fillText(when(at[j]),x+4,y+h+72)})}
+  if(m.env&&m.kind!=='image'){g.save();g.translate(0,y+48+(sound?h+30:0));wave(g,m,r.start,span(f),W,sound||h,0);g.restore();if(!sound){g.fillStyle='#fff';g.font='600 20px system-ui,sans-serif';g.fillText('Yellow lines are the loud moments: '+(hitsIn(f,'snd').map(when).join(', ')||'none'),10,y+h+74,W-20)}}}
+ return new Promise(r=>o.toBlob(r))}
+// ---- prompt
+const side=x=>{const u=x/c.width;return u<0?'off screen left':u>1?'off screen right':u<.2?'the far left':u<.4?'the left':u<.6?'the middle':u<.8?'the right':'the far right'}
+function hops(p){const q=Array.from({length:41},(_,i)=>along(p,i/40)[1]),min=c.height*.045;let n=0,lo=q[0],hi=q[0],up=false;for(const y of q){if(!up){hi=Math.max(hi,y);if(hi-y>min){up=true;lo=y}}else{lo=Math.min(lo,y);if(y-lo>min){n++;up=false;hi=y}}}return {n,up}}
+const flipY=p=>p.map(([x,y])=>[x,c.height-y])
+function moveWords(f,a){const s=arrowOf(f,a.k);const at=q=>q.startsWith('off')?q:(q==='the middle'?'in ':'on ')+q;if(!s)return `stays ${at(side(a.x))}`;const [x0]=posAt(f,a,0),[x1]=posAt(f,a,1),p=s.path,dy=p.at(-1)[1]-p[0][1],h=hops(p),d=hops(flipY(p)),A=side(x0),B=side(x1),dir=Math.abs(x1-x0)<c.width*.04?'':x1>x0?' to the right':' to the left';let t=A===B?(dir?`moves a little${dir}, staying ${at(A)}`:`moves on the spot ${at(A)}`):`goes from ${A} to ${B}`
+ if(h.n===1)t+=', up and over in one arc';else if(h.n>1)t+=`, in ${h.n} hops`;else if(d.n)t+=', dipping down low on the way';if(dy>c.height*.12)t+=', ending lower';else if(dy<-c.height*.12)t+=', ending higher';return t}
+function write(){const o=[`Make this storyboard into an animated clip with my By Goat Studio skill (https://github.com/BrozG/animation_nonaislop).`,``,`Clip: ${$('title').value||'Untitled'}, ${ratio}, ${(total()/12).toFixed(1)} seconds, ${frames.length} beat${frames.length>1?'s':''}.`,`Setting: ${$('place').value.trim()||'not decided, suggest one that fits.'}`]
+ const used=cast.filter(x=>frames.some(f=>actorOf(f,x.k)));if(used.length){o.push('','New characters (the coloured figures are stand-ins, design them in the same style as Broz and Goat and keep each one the same in every beat):',...used.map(x=>`- ${x.name}: ${{person:'a person',animal:'an animal',thing:'an object'}[x.shape]}, shown in ${x.color}.${x.look?' Looks like: '+x.look.replace(/[.\s]+$/,'')+'.':' I have not described the look, suggest one.'}`))}
+ if(frames.some(f=>f.ref||f.snd))o.push('','References: see the picture ending in -reference.png. It has stills from my videos and the loud moments of my sounds. Copy the movement or timing only, do not show the reference itself.')
+ if(voiceName)o.push(`Voice: I am attaching ${voiceName}. Match the timing and lip sync to it.`);o.push('')
+ frames.forEach((f,i)=>{const L=[];for(const a of f.actors){const pn=poseName(stamps[a.id]);const d=(a.does||'').trim().replace(/[.\s]+$/,'');L.push(d?`${label(a.k)}: ${d}. (Pose: ${pn}, facing ${a.flip?'left':'right'}, ${moveWords(f,a)}.)`:`${label(a.k)} (pose: ${pn}, facing ${a.flip?'left':'right'}) ${moveWords(f,a)}.`)}
+  if(f.note.trim())L.push('Also: '+f.note.trim().replace(/([^.!?…"”])$/,'$1.'));f.strokes.filter(s=>s.type==='arrow'&&!s.who).forEach(()=>L.push('There is an arrow with no owner here. Ask me who it is for.'));if(f.strokes.some(s=>s.type==='pen'))L.push('I also drew something by hand, see the picture.');if(f.cam)L.push(`Close-up: the camera zooms into the box around ${side(f.cam[0]+f.cam[2]/2)} (${(c.width/f.cam[2]).toFixed(1)}x).`)
+  for(const q of ['ref','snd']){const r=f[q],m=r&&media[r.m];if(!m)continue;const h=m.kind==='image'?[]:hitsIn(f,q);L.push(`Reference ${m.kind==='image'?'picture':m.kind==='audio'?'sound':'video'}: ${m.name}${m.kind==='image'?'':`, from ${secs(r.start)} to ${secs(Math.min(m.dur,r.start+span(f)))}`}. Copy the ${r.copy.join(', ')||'idea'}${r.who?` for ${label(r.who)}`:''}.${r.note?.trim()?' '+r.note.trim().replace(/([^.!?])$/,'$1.'):''}${h.length?` Loud moments at ${h.slice(0,16).map(t=>(before(i)/12+t).toFixed(2)).join(', ')} s of my clip.`:''}`)}
+  if(!L.length)L.push(f.emptyOk?'Empty on purpose. Nobody in the shot.':'Blank. Ask me what I want here.');o.push(`Beat ${i+1} (${(before(i)/12).toFixed(1)} to ${((before(i)+f.hold)/12).toFixed(1)} s)`,...L.map(x=>'- '+x),'')})
+ o.push('Keep my timing, poses, arrows and close-ups. Show me a draft before calling it final.');return o.join('\n')}
+function compact(){const r=Math.round;return JSON.stringify({format:'BGS-1',editor:'easy-1',fps:12,ratio,width:c.width,height:c.height,title:$('title').value,place:$('place').value,cast,frames:frames.map(f=>({hold:f.hold,note:f.note,...Object.fromEntries(['ref','snd'].filter(q=>f[q]&&media[f[q].m]).map(q=>[q,{file:media[f[q].m].name,start:f[q].start,copy:f[q].copy,for:f[q].who||'everyone',note:f[q].note||undefined,hits:hitsIn(f,q).slice(0,30).map(t=>+t.toFixed(2))}])),actors:f.actors.map(a=>({who:a.k,name:label(a.k),does:a.does||undefined,pose:poseName(stamps[a.id]),id:a.id,x:r(a.x),y:r(a.y),scale:+a.scale.toFixed(2),angle:r(a.angle),flip:a.flip})),strokes:f.strokes.map(s=>({type:s.type,who:s.who||undefined,path:thin(s.path,4)})),cam:f.cam,...(f.emptyOk?{emptyOnPurpose:true}:{})}))})}
+const message=()=>$('prompt').value.trim()+'\n\nExact board data (positions in canvas pixels, 12 frames per second):\n```json\n'+compact()+'\n```'
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}}
+function openSheet(steps){stop();if(!edited)$('prompt').value=write();$('sheet').hidden=false;$('steps').hidden=!steps;$('steps').replaceChildren()}
+$('promptBtn').onclick=()=>{openSheet();$('prompt').focus({preventScroll:true})};$('closeSheet').onclick=()=>{$('sheet').hidden=true;paint()}
+$('prompt').oninput=()=>{edited=true;keep()};$('rewrite').onclick=()=>{edited=false;$('prompt').value=write();keep();say('Prompt rewritten from your board.')}
+$('copyPrompt').onclick=async()=>say(await copy(message())?'Prompt and board data copied. Paste it into Claude.':'Could not copy. Select the text and press Ctrl+C.')
+// ---- files and sharing
+const slug=()=>$('title').value.replace(/[^a-z0-9_-]/gi,'_')||'Clip'
+function down(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+const jsonBlob=()=>new Blob([JSON.stringify(data())],{type:'application/json'})
+$('save').onclick=()=>{down(jsonBlob(),slug()+'.json');saved=true;say('Saved '+slug()+'.json to your downloads.')}
+function wrap(g,t,w,n){const o=[];let l='';for(const q of t.split(/\s+/)){if(g.measureText(l+' '+q).width>w&&l){o.push(l);l=q}else l=l?l+' '+q:q}if(l)o.push(l);return o.length>n?[...o.slice(0,n-1),o[n-1]+'…']:o}
+function boardPNG(){const cols=ratio==='9:16'?4:3,w=480,h=Math.round(w*c.height/c.width),most=Math.max(...frames.map(f=>Math.min(4,f.actors.filter(a=>(a.does||'').trim()).length))),step=h+112+most*23,o=document.createElement('canvas');o.width=w*Math.min(cols,frames.length);o.height=56+Math.ceil(frames.length/cols)*step;const g=o.getContext('2d');g.fillStyle='#171822';g.fillRect(0,0,o.width,o.height);g.fillStyle='#ffca50';g.font='700 24px system-ui,sans-serif';g.fillText($('title').value,12,36,o.width-24)
+ if($('place').value&&frames.length>1){const x=24+Math.min(g.measureText($('title').value).width,300);g.font='18px system-ui,sans-serif';g.fillStyle='#fff';g.fillText($('place').value,x,35,o.width-x-12)}
+ frames.forEach((f,i)=>{g.save();g.translate(i%cols*w,56+Math.floor(i/cols)*step);g.fillStyle='#fff';g.fillRect(5,5,w-10,h-10);g.save();g.beginPath();g.rect(5,5,w-10,h-10);g.clip();g.translate(5,5);g.scale((w-10)/c.width,(h-10)/c.height);scene(g,f,'png');g.restore();g.fillStyle='#ffca50';g.font='700 18px system-ui,sans-serif';g.fillText(`Beat ${i+1}  ·  ${(before(i)/12).toFixed(1)} to ${((before(i)+f.hold)/12).toFixed(1)} s`,12,h+20);g.font='16px system-ui,sans-serif';let dy=0;for(const a of f.actors.filter(a=>(a.does||'').trim()).slice(0,4)){g.fillStyle=colour(a.k);g.beginPath();g.arc(18,h+41+dy,6,0,7);g.fill();g.fillStyle='#fff';g.fillText(wrap(g,label(a.k)+': '+a.does.trim(),w-50,1)[0],30,h+46+dy);dy+=23}g.fillStyle='#d5d8e2';wrap(g,f.note||(f.emptyOk?'Empty on purpose':''),w-24,3).forEach((t,k)=>g.fillText(t,12,h+46+dy+k*22));g.restore()})
+ return new Promise(r=>o.toBlob(r))}
+async function share(){openSheet(true);const n=slug(),text=message(),png=new File([await boardPNG()],n+'-board.png',{type:'image/png'}),rb=await refPNG(),ref=rb&&new File([rb],n+'-reference.png',{type:'image/png'}),files=ref?[png,ref]:[png],st=$('steps'),li=(...x)=>{const l=document.createElement('li');l.append(...x);st.append(l)}
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files,text})){try{await navigator.share({files,text,title:n});$('steps').hidden=true;say('Shared.');return}catch(e){if(e.name==='AbortError'){$('steps').hidden=true;say('Sharing cancelled.');return}}}
+ const ok=await copy(text);down(png,png.name);if(ref)setTimeout(()=>down(ref,ref.name),400);setTimeout(()=>down(jsonBlob(),n+'.json'),800)
+ const a=document.createElement('a');a.href='https://claude.ai/new';a.target='_blank';a.rel='noopener';a.textContent='open claude.ai';if(ok)li('Go to your Claude chat, or ',a,'.');else li('Copy the prompt above, then go to your Claude chat, or ',a,'.')
+ li('Press Ctrl+V to paste. Your prompt and exact board are already copied.'.slice(0,ok?99:24));li(`Drop in ${png.name}${ref?' and '+ref.name:''} from your downloads, and press Send.`)
+ const real=[...new Set(frames.flatMap(f=>['ref','snd'].map(q=>f[q]&&media[f[q].m]).filter(m=>m&&m.kind!=='image').map(m=>m.name)))];if(real.length)li(`Using Claude Code? Drop in the real file${real.length>1?'s':''} too: ${real.join(', ')}. A normal chat only needs the reference picture.`);const lost=frames.filter(f=>['ref','snd'].some(q=>f[q]&&!media[f[q].m]?.el)).length;if(lost)li(`${lost} beat${lost>1?'s have a reference file':' has a reference file'} that is not loaded, so it is missing from the picture. Press Reference, then Find file.`)
+ if(voiceName)li(`Drop in your voice file too: ${voiceName}.`);const k=issues().length;say((ok?'Copied and saved. ':'Files saved. ')+(k?`${k} thing${k>1?'s':''} to check first, see "Before you share".`:'Paste it into Claude.'))}
+$('share').onclick=$('share2').onclick=share
+const num=Number.isFinite,okFrame=f=>f&&Number.isInteger(f.hold)&&f.hold>0&&f.hold<=720&&typeof f.note==='string'&&Array.isArray(f.actors)&&f.actors.every(a=>stamps[a.id]&&[a.x,a.y,a.scale,a.angle].every(num)&&a.scale>0&&a.scale<=3)&&(f.cam===null||Array.isArray(f.cam)&&f.cam.length===4&&f.cam.every(num)&&f.cam[2]>0)&&Array.isArray(f.strokes)&&f.strokes.every(s=>['pen','arrow'].includes(s.type)&&/^#[0-9a-f]{6}$/i.test(s.color)&&num(s.width)&&Array.isArray(s.path)&&s.path.length&&s.path.every(p=>Array.isArray(p)&&p.length===2&&p.every(num))&&(s.who==null||/^(broz|goat|c)\d*$/.test(s.who)))
+function load(d){if(d.format!=='BGS-1'||!Object.hasOwn(dims,d.ratio)||!Array.isArray(d.frames)||!d.frames.length||d.frames.length>120||!d.frames.every(okFrame))throw Error('bad file')
+ quiet();for(const id of Object.keys(media))if(!media[id].el)delete media[id];for(const [id,m] of Object.entries(d.media||{}))if(!media[id]&&SLOT[m?.kind])media[id]={name:String(m.name).slice(0,200),kind:m.kind,dur:num(m.dur)?m.dur:0,hits:Array.isArray(m.hits)?m.hits.filter(num).slice(0,2000):[]}
+ cast=(Array.isArray(d.cast)?d.cast:[]).filter(x=>x&&/^c\d+$/.test(x.k)).slice(0,40).map(x=>({k:x.k,name:String(x.name||'Character').slice(0,24),color:/^#[0-9a-f]{6}$/i.test(x.color)?x.color:SW[0],shape:FIGS[x.shape]?x.shape:'person',look:String(x.look||'').slice(0,200)}))
+ const known=k=>/^(broz|goat)\d*$/.test(k||'')||!!castOf(k)
+ ratio=$('ratio').value=d.ratio;frames=d.frames;for(const f of frames){for(const q of ['ref','snd']){const r=f[q];if(!r)continue;if(!media[r.m]||SLOT[media[r.m].kind]!==q){delete f[q];continue}f[q]={m:r.m,start:num(r.start)?Math.max(0,r.start):0,copy:(Array.isArray(r.copy)?r.copy:[]).filter(x=>COPY[media[r.m].kind].includes(x)),who:known(r.who)?r.who:null,note:String(r.note||'').slice(0,160),op:num(r.op)?clamp(r.op,0,1):.5}}
+  for(const a of f.actors){if(a.does!=null)a.does=String(a.does).slice(0,200);if(FIGS[stamps[a.id].who]&&!known(a.k)){if(!/^c\d+$/.test(a.k||''))a.k='c'+(cast.length+1);if(!castOf(a.k))cast.push({k:a.k,name:'Character',color:SW[cast.length%SW.length],shape:stamps[a.id].who,look:''})}}
+  for(const a of f.actors)if(!known(a.k)){let k=stamps[a.id].who,n=2;while(actorOf(f,k))k=stamps[a.id].who+n++;a.k=k}for(const s of f.strokes)if(s.type==='arrow'){s.path=unhook(s.path);s.who=known(s.who)?s.who:null}}
+ $('title').value=String(d.title||'Clip').slice(0,90);$('place').value=String(d.place||'').slice(0,160);voiceName=String(d.voiceName||'');edited=!!d.prompt;if(edited)$('prompt').value=String(d.prompt);undoS=[];redoS=[];sel=null;idx=tick=0;fit();go(0);restoreMedia()}
+$('open').onchange=()=>{const f=$('open').files[0];$('open').value='';if(f)openBoard(f)}
+async function openBoard(f){if(dirty()&&!confirm('Replace the board you have open?'))return;try{load(JSON.parse(await f.text()));const n=issues().length;say(n?`Opened. ${n} thing${n>1?'s':''} to check, see "Before you share".`:'Opened.')}catch{say('That file is not a Director board.')}}
+document.querySelectorAll('label.btn').forEach(l=>l.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();l.querySelector('input').click()}})
+function fresh(r){quiet();ratio=$('ratio').value=r;frames=[blank()];idx=tick=0;undoS=[];redoS=[];sel=null;edited=false;voiceName='';audio.pause();audio.removeAttribute('src');$('sheet').hidden=true;fit();go(0);setTool('move')}
+$('fresh').onclick=()=>{if(!dirty()||confirm('Clear this board and start again?')){$('place').value='';fresh(ratio)}};$('ratio').onchange=()=>{const r=$('ratio').value;if(!dirty()||confirm('Changing the shape starts a new board. Go ahead?'))fresh(r);else $('ratio').value=ratio}
+$('title').oninput=$('place').oninput=()=>{if(!edited)$('prompt').value=write();keep()}
+document.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();$(e.shiftKey?'redo':'undo').click();return}if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey||!$('sheet').hidden||$('castDlg').open)return
+ const t={v:'move',a:'arrow',d:'pen',e:'erase',c:'camera'}[e.key.toLowerCase()];if(t)setTool(t);else if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSel()}else if(e.key==='Escape'){sel=null;panels();paint()}}
+new ResizeObserver(()=>{const s=$('space');if(Math.abs(Math.min(s.clientWidth/c.width,s.clientHeight/c.height)-base)>.001)fit()}).observe($('space'))
+Promise.allSettled(imgs.filter(Boolean).map(i=>i.decode())).then(()=>{let back=false;try{const d=JSON.parse(localStorage.getItem(KEY));if(d){load(d);back=dirty()}}catch{}if(!back){fit();sync()}setTool('move');dbDo('readonly',s=>s.getAllKeys()).then(ks=>{for(const id of ks||[])if(!media[id])dbDo('readwrite',s=>s.delete(id))});if(back)say('Welcome back. Your last board is still here.')})
+</script></html>

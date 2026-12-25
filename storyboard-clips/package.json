@@ -1,0 +1,12 @@
+{
+  "name": "storyboard-clips",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs out/frames"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "three": "^0.188.0"
+  }
+}
